@@ -123,6 +123,7 @@ class OutboxPublisher(threading.Thread):
                         exchange=config.EVENTS_EXCHANGE,
                         routing_key=row.routing_key,
                         body=row.payload,
+                        mandatory=True,
                         properties=pika.BasicProperties(
                             delivery_mode=2, content_type="application/json",
                             message_id=row.event_id,

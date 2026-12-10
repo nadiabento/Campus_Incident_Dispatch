@@ -76,9 +76,8 @@ Propriedades AMQP de cada mensagem: `delivery_mode = 2` (persistente), `content_
 1. **Quem declara a fila e o binding.** O consumidor declara o exchange, a fila, a
    dead-letter queue e o binding `incident.*` ao arrancar; o produtor só declara o
    exchange. O ficheiro `infra/rabbitmq/definitions.json` foi removido por estar vazio.
-   Limitação: se o produtor publicar antes de a fila existir (num RabbitMQ acabado
-   de criar), o broker descarta a mensagem sem erro. No uso normal a fila já existe,
-   porque é durável e o consumidor arranca logo a seguir ao broker.
+   Limitação: O produtor publica com a opção mandatory: se a fila ainda não existir, o evento
+fica pendente na outbox e é publicado mais tarde.
 2. **Campos extra em `data`.** O consumidor ignora `category`, `priority` e os restantes
    campos. Só usa `eventId`, `eventType`, `incidentId` e `version`.
 3. **Uso de `version`.** As notificações são informativas e a ordem de processamento

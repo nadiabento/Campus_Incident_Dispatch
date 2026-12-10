@@ -24,7 +24,7 @@ class FakeChannel:
     def __init__(self):
         self.published = []
 
-    def basic_publish(self, exchange, routing_key, body, properties):
+    def basic_publish(self, exchange, routing_key, body, properties, mandatory=False):
         self.published.append((exchange, routing_key, json.loads(body), properties))
 
 
