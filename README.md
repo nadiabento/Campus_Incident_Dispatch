@@ -45,14 +45,25 @@ Ver `.env.example` e o `docker-compose.yml`. Principais variáveis:
 | Notificações | `RABBITMQ_HOST`, `RABBITMQ_PORT`     | Endereço do RabbitMQ                          |
 | Notificações | `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | Credenciais do RabbitMQ (por omissão `guest`) |
 
-O Serviço de Incidentes tem ainda variáveis opcionais, com valores por omissão, para os tempos e tentativas das chamadas ao Serviço de Utilizadores e da publicação de eventos.
+Variáveis opcionais do Serviço de Incidentes:
+
+| Variável                | Por omissão        | Descrição                                    |
+| ----------------------- | ------------------ | -------------------------------------------- |
+| `EVENTS_EXCHANGE`       | `incidents.events` | Exchange dos eventos                         |
+| `USERS_TIMEOUT`         | 2 s                | Timeout por tentativa                        |
+| `USERS_RETRIES`         | 3                  | Número de tentativas                         |
+| `USERS_BACKOFF`         | 0,3 s              | Espera base entre tentativas                 |
+| `USERS_TOTAL_BUDGET`    | 5 s                | Tempo a partir do qual não se tenta de novo  |
+| `USERS_BREAKER_SECONDS` | 15 s               | Pausa do circuit breaker                     |
+| `USERS_CACHE_TTL`       | 600 s              | Validade da cache de utilizadores            |
+| `PUBLISH_MAX_BACKOFF`   | 30 s               | Espera máxima entre tentativas de publicação |
 
 ## Ordem de arranque
 
 O Docker Compose arranca por esta ordem:
 
 1. RabbitMQ e bases de dados, com verificação de estado (`healthcheck`).
-2. Cada serviço, apenas depois de a sua base de dados estar pronta. O Serviço de Incidentes espera também pelo RabbitMQ.
+2. Cada serviço, apenas depois de a sua base de dados estar pronta. O Serviço de Incidentes espera também que o RabbitMQ esteja pronto e que o Serviço de Utilizadores tenha arrancado.
 
 O Serviço de Notificações volta a tentar ligar-se ao RabbitMQ de 5 em 5 segundos enquanto este não estiver disponível.
 
@@ -74,7 +85,7 @@ Depois de arrancar:
 Para parar:
 
 ```bash
-docker compose down        # mantém os dados
+docker compose down        # mantém os dados das bases de dados
 docker compose down -v     # apaga também os dados
 ```
 
@@ -106,16 +117,16 @@ Depois, o fluxo completo: criar um incidente, atribuí-lo, atualizar o estado e 
 | Notificações | GET    | `/notifications?incidentId={id}` | Notificações de um incidente                                      |
 | Todos        | GET    | `/health`                        | Estado do serviço                                                 |
 
-Os pedidos dos serviços de incidentes indicam quem os faz no cabeçalho `X-User-Id` (não há autenticação completa). Exemplos de pedidos: `examples/requests.http`.
+Os pedidos de criação e alteração de incidentes indicam quem os faz no cabeçalho `X-User-Id` (não há autenticação completa). Exemplos de pedidos: `examples/requests.http`.
 
 ## Comunicação assíncrona
 
 - Exchange `incidents.events` (tipo `topic`, durável), onde o Serviço de Incidentes publica.
 - Routing keys: `incident.created`, `incident.assigned`, `incident.updated` e `incident.closed`.
 - Fila `notifications.queue`, ligada a `incident.*`, consumida pelo Serviço de Notificações.
-- Dead-letter queue: `incidents.dlx` e `notifications.dlq`, para as mensagens inválidas ou que falham repetidamente.
+- Mensagens inválidas ou que falham repetidamente passam pelo exchange `incidents.dlx` para a dead-letter queue `notifications.dlq`.
 
-O Serviço de Incidentes grava cada evento na mesma transação que altera o incidente (padrão outbox) e publica-o em segundo plano. O Serviço de Notificações confirma cada mensagem manualmente e ignora eventos já processados (`eventId`).
+O Serviço de Incidentes grava cada evento na mesma transação que altera o incidente (padrão outbox) e publica-o em segundo plano. Se não existir nenhuma fila para receber o evento, este fica pendente e é publicado mais tarde. O Serviço de Notificações confirma cada mensagem manualmente e ignora eventos já processados (`eventId`).
 
 Formato dos eventos (contrato completo em `docs/contrato-eventos.md`):
 
@@ -145,7 +156,9 @@ Formato dos eventos (contrato completo em `docs/contrato-eventos.md`):
 | Falhas do Serviço de Incidentes (cenários B1 a B4)          | `python services/incidents-service/scripts/demo-falhas-incidentes.py`                     |
 | Pedidos simultâneos sobre o mesmo incidente                 | `python services/incidents-service/scripts/teste-concorrencia.py http://localhost:2102 3` |
 
-Os scripts precisam de Python com `pip install pika httpx`. Para simular eventos sem o Serviço de Incidentes, usar `scripts/teste_rabbitmq/publicar.py`:
+Os scripts precisam de Python com `pip install pika httpx`. Os testes automáticos precisam de `pip install -r services/incidents-service/requirements.txt`. No Windows, o script de escalabilidade corre no Git Bash. Os scripts de falhas e de concorrência assumem os utilizadores de "Primeiros passos".
+
+Para simular eventos sem o Serviço de Incidentes, usar `scripts/teste_rabbitmq/publicar.py`:
 
 ```bash
 python scripts/teste_rabbitmq/publicar.py INCIDENT_CREATED 5         # evento normal
