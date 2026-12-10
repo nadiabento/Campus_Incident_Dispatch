@@ -108,6 +108,7 @@ services:
   # Serviço de notificações (API e consumidor de eventos)
   notifications-service:
     build: ./services/notifications-service
+    restart: on-failure
     environment:
       DATABASE_URL: postgresql://notifications:notifications@notifications-db:5432/notificationsdb
       RABBITMQ_HOST: rabbitmq
@@ -124,7 +125,8 @@ services:
 
   # Segunda instância do serviço de notificações, para demonstrar escalabilidade
   notifications-service-2:
-    build: ./services/notifications-service
+    build: ./services/notifications-service 
+    restart: on-failure
     environment:
       DATABASE_URL: postgresql://notifications:notifications@notifications-db:5432/notificationsdb
       RABBITMQ_HOST: rabbitmq
