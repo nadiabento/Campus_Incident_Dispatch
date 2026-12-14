@@ -14,6 +14,8 @@
 @inc = http://localhost:2102
 @incidentId = 1
 @secondId = 2
+@notif = http://localhost:2103
+@notif2 = http://localhost:2104
 
 
 ################ 0. PREPARAÇÃO: criar utilizadores ################
@@ -211,3 +213,45 @@ X-User-Id: 1
   "description": "Chão molhado",
   "priority": "BAIXA"
 }
+
+################ 6. SERVIÇO DE UTILIZADORES (consultas e erros) ################
+
+### 6.1 Listar utilizadores  -> 200
+GET {{users}}/users
+
+### 6.2 Detalhe de um utilizador  -> 200
+GET {{users}}/users/1
+
+### 6.3 Utilizador que não existe  -> 404
+GET {{users}}/users/999
+
+### 6.4 Email já registado  -> 409
+POST {{users}}/users
+Content-Type: application/json
+
+{ "name": "Ana", "email": "ana@ua.pt", "role": "CAMPUS_USER" }
+
+### 6.5 Papel inválido  -> 422
+POST {{users}}/users
+Content-Type: application/json
+
+{ "name": "Teste", "email": "teste@ua.pt", "role": "BANANA" }
+
+### 6.6 Estado do serviço  -> 200
+GET {{users}}/health
+
+
+################ 7. SERVIÇO DE NOTIFICAÇÕES ################
+### Depois do fluxo completo (secção 1), o incidente 1 tem 5 notificações.
+
+### 7.1 Todas as notificações (instância 1)  -> 200
+GET {{notif}}/notifications
+
+### 7.2 Notificações de um incidente  -> 200 (lista vazia se não houver)
+GET {{notif}}/notifications?incidentId={{incidentId}}
+
+### 7.3 Mesma consulta na instância 2 (partilham a base de dados)  -> 200
+GET {{notif2}}/notifications?incidentId={{incidentId}}
+
+### 7.4 Estado do serviço  -> 200
+GET {{notif}}/health
