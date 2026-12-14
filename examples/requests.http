@@ -1,5 +1,5 @@
 ### ============================================================
-### Exemplos de pedidos REST - Serviço de Incidentes (e utilizadores)
+### Exemplos de pedidos REST - Serviços de Utilizadores, Incidentes e Notificações
 ### Usar com a extensão "REST Client" (VS Code) ou o HTTP Client (IntelliJ).
 ### Pré-requisito: docker compose up --build  (BD vazia)
 ###
@@ -255,3 +255,6 @@ GET {{notif2}}/notifications?incidentId={{incidentId}}
 
 ### 7.4 Estado do serviço  -> 200
 GET {{notif}}/health
+
+### 7.5 Resumo das notificações (total e contagem por tipo)  -> 200
+GET {{notif}}/notifications/stats
