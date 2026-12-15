@@ -120,10 +120,11 @@ Com `notifications-service` e `notifications-service-2` a correr, executar `bash
 | B1 | 19/11/2026 | OK | demo-falhas-incidentes.py: com o Serviço de Utilizadores parado, o pedido de um utilizador em cache devolveu 201 com os dados da cache (8,3 a 8,8 s de demora nas várias execuções) |
 | B2 | 19/11/2026 | OK | Utilizador fora da cache devolveu 503 com a mensagem "Serviço de utilizadores indisponível" |
 | B3 | 19/11/2026 | OK | Depois de arrancar o users-service, os pedidos voltaram a funcionar sem reiniciar o incidents-service |
-| B4 | 19/11/2026 | OK | 201 com o RabbitMQ parado, pendingEvents > 0 e depois 0. Na primeira execução as notificações dos incidentes 16 e 17 não foram guardadas, o consumidor foi corrigido (OSError) e as notificações dos incidentes 31 e 32 foram guardadas (Figuras 19 a 22). Script: 11 verificações em 11 corretas |
+| B4 | 19/11/2026 | OK | 201 com o RabbitMQ parado, pendingEvents > 0 e depois 0. Na primeira execução as notificações dos incidentes 16 e 17 não foram guardadas, o consumidor foi corrigido (OSError) e as notificações dos incidentes 31 e 32 foram guardadas (Figuras 25 a 28). Script: 11 verificações em 11 corretas |
 | B4 (log) | 05/12/2026 | OK | Log do incidents-service com falhas de publicação a crescer (1 s, 2 s, 4 s, 8 s) e, no fim, "Ligado ao RabbitMQ" |
+| B5 | 10/12/2026 | OK | Fila notifications.queue apagada: UnroutableError e pendingEvents 1; com as notificações de volta, pendingEvents 0 e INCIDENT_CREATED guardado (Figuras 34 e 35) |
 | B5 | 10/12/2026 | OK | Fila apagada: UnroutableError e pendingEvents 1; com as notificações de volta, pendingEvents 0 e INCIDENT_CREATED guardado |
 | Testes automáticos | novembro de 2026 | OK | pytest: 17 passed (14 do serviço e 3 da outbox) |
-| C1 | 02/12/2026 | OK | Mesmo eventId publicado duas vezes: uma só notificação e log "Evento duplicado ignorado" (Figura 11) |
-| C2 | 02/12/2026 | OK | publicar.py INVALIDO: a mensagem foi rejeitada e foi para notifications.dlq. Com a base de dados parada, 10 mensagens chegaram também à DLQ depois de duas tentativas (Figuras 12 a 14) |
-| C3 | 27/11/2026 | OK | demo-escalabilidade.sh com 20 eventos: 10 em cada instância, total 20 de 20. Antes, 10 eventos (incidentes 61 a 70) repartidos entre as duas instâncias (Figura 23) |
+| C1 | 02/12/2026 | OK | Mesmo eventId publicado duas vezes: uma só notificação e log "Evento duplicado ignorado" (Figura 21) |
+| C2 | 02/12/2026 | OK | publicar.py INVALIDO: a mensagem foi rejeitada e foi para notifications.dlq. Com a base de dados parada, 10 mensagens chegaram também à DLQ depois de duas tentativas (Figuras 22 a 24) |
+| C3 | 27/11/2026 | OK | demo-escalabilidade.sh com 20 eventos: 10 em cada instância, total 20 de 20. Antes, 10 eventos (incidentes 61 a 70) repartidos entre as duas instâncias (Figura 29) |
