@@ -115,6 +115,7 @@ Depois, o fluxo completo: criar um incidente, atribuí-lo, atualizar o estado e 
 | Incidentes   | PUT    | `/incidents/{id}/close`          | Encerra o incidente (`ADMIN` ou técnico atribuído)                |
 | Notificações | GET    | `/notifications`                 | Lista o histórico de notificações                                 |
 | Notificações | GET    | `/notifications?incidentId={id}` | Notificações de um incidente                                      |
+| Notificações | GET    | `/notifications/stats`           | Resumo calculado na hora: total e contagem por tipo de evento     |
 | Todos        | GET    | `/health`                        | Estado do serviço                                                 |
 
 Os pedidos de criação e alteração de incidentes indicam quem os faz no cabeçalho `X-User-Id` (não há autenticação completa). Exemplos de pedidos: `examples/requests.http`.
