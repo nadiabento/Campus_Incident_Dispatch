@@ -69,8 +69,6 @@ Propriedades AMQP de cada mensagem: `delivery_mode = 2` (persistente), `content_
 - Rejeita (sem recolocar) as mensagens que não sejam JSON válido, que tenham um eventType desconhecido ou a que falte o incidentId ou o eventId; vão para notifications.dlq.
 - Acknowledgement manual; numa falha de processamento volta à fila uma vez e, se falhar outra vez, vai para a dead-letter queue.
 
-## Pontos em aberto
-
 ## Decisões sobre os pontos em aberto
 
 1. **Quem declara a fila e o binding.** O consumidor declara o exchange, a fila, a

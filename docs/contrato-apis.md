@@ -1,6 +1,6 @@
 # Contrato das APIs
 
-Estado: **proposta, a confirmar com a Nadia**.
+Estado: **acordado entre os dois elementos do grupo**.
 
 ## 1. Convenções comuns
 
@@ -84,11 +84,10 @@ Em cada pedido que leva `X-User-Id`, chama `GET /users/{id}` para validar o util
 
 - Timeout de 2 s por tentativa e até 3 tentativas, com espera crescente entre elas (0,3 s e 0,6 s). Os 5 s de `USERS_TOTAL_BUDGET` só servem para decidir se se tenta outra vez: se já passaram mais de 5 s desde a primeira tentativa, não volta a tentar. Não limitam a duração de cada tentativa, por isso uma chamada a um serviço parado pode demorar cerca de 9 s (8,8 s medidos no cenário B1).
 - Depois de esgotar as tentativas, durante 15 s o serviço nem tenta chamar o Serviço de Utilizadores (circuit breaker), e a resposta é imediata (0,3 s medidos no cenário B2).
-- Depois de falhar, não volta a tentar durante 15 s (circuit breaker).
 - Modo de recurso: utilizadores já consultados ficam em cache 10 minutos e continuam a ser aceites com o serviço em baixo. Utilizadores desconhecidos recebem 503.
 
-## Pontos em aberto
+## Decisões sobre os pontos em aberto
 
-1. Confirmar com a Nadia o formato de erro comum (`{"detail": "..."}`) também no Serviço de Notificações.
-2. Confirmar a tabela de permissões por papel (secção 3).
-3. Confirmar os campos que o Serviço de Notificações devolve em `GET /notifications` (hoje: `id`, `event_id`, `event_type`, `incident_id`, `version`, `message`, `created_at`, em snake_case, ao contrário do Serviço de Incidentes, que usa camelCase).
+1. Formato de erro: `{"detail": "mensagem"}` nos serviços de Utilizadores e de Incidentes. O de Notificações só tem consultas e devolve os erros padrão do FastAPI, também com `detail`.
+2. Permissões por papel: as da secção 3.
+3. O Serviço de Notificações devolve `id`, `event_id`, `event_type`, `incident_id`, `version`, `message` e `created_at` em snake_case; o de Incidentes usa camelCase.

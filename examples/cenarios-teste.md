@@ -50,7 +50,7 @@ Em cada ronda o script cria um incidente e dispara ao mesmo tempo duas atribuiç
 **Comando:**
 ```powershell
 cd services\incidents-service
-.venv\Scripts\python -m pytest -q tests
+python -m pytest -q tests
 ```
 **Esperado:** `17 passed` (14 testes do serviço e 3 do publicador da outbox).
 
@@ -82,6 +82,13 @@ Com o `users-service` ainda parado, usar um `X-User-Id` que o serviço ainda nã
 2. Criar incidentes (pedido 1.1). **Esperado:** continuam a devolver 201.
 3. `GET http://localhost:2102/health`. **Esperado:** `"broker": "disconnected"` e `pendingEvents` maior que 0. Os logs mostram "Falha na publicação de eventos" com espera crescente.
 4. `docker compose start rabbitmq`. **Esperado:** o `pendingEvents` volta a 0 e as notificações dos incidentes criados durante a falha aparecem em `GET http://localhost:2104/notifications?incidentId=N`, sem reiniciar nenhum serviço.
+
+### B5. Fila das notificações inexistente
+1. `docker compose stop notifications-service notifications-service-2`
+2. `docker compose exec rabbitmq rabbitmqctl delete_queue notifications.queue`
+3. Criar um incidente (pedido 1.1). **Esperado:** 201.
+4. `GET http://localhost:2102/health`. **Esperado:** `pendingEvents` 1; os logs mostram `UnroutableError`.
+5. `docker compose start notifications-service notifications-service-2` e esperar até 30 s. **Esperado:** `pendingEvents` 0 e a notificação `INCIDENT_CREATED` do incidente em `GET http://localhost:2103/notifications?incidentId=N`.
 
 **Falha encontrada neste cenário (e corrigida).** Na primeira execução, as notificações não apareceram: a fila `notifications.queue` ficou com 2 mensagens e 0 consumidores, porque o consumidor do Serviço de Notificações não voltava a ligar-se quando o contentor do broker estava parado (a thread terminava com `socket.gaierror`). Depois de corrigido o `consumer.py` (passou a tratar também `OSError`), o cenário passou na totalidade.
 
@@ -122,8 +129,7 @@ Com `notifications-service` e `notifications-service-2` a correr, executar `bash
 | B3 | 19/11/2026 | OK | Depois de arrancar o users-service, os pedidos voltaram a funcionar sem reiniciar o incidents-service |
 | B4 | 19/11/2026 | OK | 201 com o RabbitMQ parado, pendingEvents > 0 e depois 0. Na primeira execução as notificações dos incidentes 16 e 17 não foram guardadas, o consumidor foi corrigido (OSError) e as notificações dos incidentes 31 e 32 foram guardadas (Figuras 25 a 28). Script: 11 verificações em 11 corretas |
 | B4 (log) | 05/12/2026 | OK | Log do incidents-service com falhas de publicação a crescer (1 s, 2 s, 4 s, 8 s) e, no fim, "Ligado ao RabbitMQ" |
-| B5 | 10/12/2026 | OK | Fila notifications.queue apagada: UnroutableError e pendingEvents 1; com as notificações de volta, pendingEvents 0 e INCIDENT_CREATED guardado (Figuras 34 e 35) |
-| B5 | 10/12/2026 | OK | Fila apagada: UnroutableError e pendingEvents 1; com as notificações de volta, pendingEvents 0 e INCIDENT_CREATED guardado |
+| B5 | 10/12/2026 | OK | Fila notifications.queue apagada: UnroutableError e pendingEvents 1; com as notificações de volta, pendingEvents 0 e INCIDENT_CREATED guardado (Figuras 28A e 28B) |
 | Testes automáticos | novembro de 2026 | OK | pytest: 17 passed (14 do serviço e 3 da outbox) |
 | C1 | 02/12/2026 | OK | Mesmo eventId publicado duas vezes: uma só notificação e log "Evento duplicado ignorado" (Figura 21) |
 | C2 | 02/12/2026 | OK | publicar.py INVALIDO: a mensagem foi rejeitada e foi para notifications.dlq. Com a base de dados parada, 10 mensagens chegaram também à DLQ depois de duas tentativas (Figuras 22 a 24) |
